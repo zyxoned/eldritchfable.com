@@ -25,7 +25,178 @@ No production application, database, Stripe settings or deployment was changed.
 Other Codex/Copilot workspaces must fetch this source update and obtain authorized
 private access when needed; existing conversations were not directly updated.
 See [the handoff](docs/workspace/HANDOFF.md) for continuation.
+## Soft 404 review candidate — December 12, 2026
 
+Prepared locally against GitHub `main` at
+`94bd5c3de04c66d0797f87f7e48b9469fc74868e`; `supreme-memory` was independently
+observed at `ebb2b0a304595ec70a3c1f5bbadca430ac1551f0`. These are source
+identities, not deployment claims. Both outer routers delegate to Storefront,
+whose nested wildcard already renders Missing rather than the homepage.
+
+Read-only investigation confirmed Google's stored Soft 404 classification for
+`/shop?q=dice` (December 5 crawl) and an empty current catalog. The December 6
+notification did not list affected URLs; its complete population is unavailable.
+At approximately 10:07 AM Eastern on December 12, public missing-page and
+missing-asset probes returned 200 HTML. The service-referenced Caddy JSON retains
+the unrestricted index.html fallback; changing the Caddyfile example alone would
+not correct productionConfig's previous behavior of preserving that route tree.
+
+This candidate scopes client noindex to internal search and Missing, and restricts
+the recognized Caddy fallback to existing application route shapes. It preserves
+real files, API/Print Studio routing, checkout gates and storage safeguards.
+Unknown product/collection slugs still use client noindex after catalog lookup;
+the static server cannot verify catalog membership. Unexpected Caddy fallback
+layouts fail closed for review. No GitHub publication, production deployment,
+live configuration change, indexing submission, or payment activation occurred.
+
+Validation: build passed; browser SEO checks passed 10/10 on desktop/mobile,
+with two relevant assertions first demonstrated failing on original source.
+Checkout/commerce fixture checks passed 32/32. The related rollout/configuration
+suite passed 22 tests locally (real Caddy skipped there), then the exact final
+Caddy suite passed 4/4 without skips using installed Caddy 2.6.2 on the verified
+development SSD. It reproduced original 200 responses and corrected 404s using
+only disposable loopback fixtures. Production service identities, configuration
+hash and frontend link were unchanged before/after; the test directory was removed.
+
+## OTTO Print Studio — November 27, 2026
+
+The studio branch starts at GitHub main 603b8734e68c6ead03bfd52edfbef0af91cd6073. The live storefront and API identified release 8e6139d567058d755c04c093b91907821766a002. The print service can be installed independently at /print-studio/ with its own private order database. Supplier credentials, signed deliveries, a merchant-approved price or custom markup, and activation are separate from deployment. See standalone/print-studio/README.md for configuration. The existing storefront sandbox and game are independent.
+
+At 14:00 UTC, the public print page, catalog, account proxy and both webhook receiver paths responded on eldritchfable.com. The first print service source was 9dd14588f23e58728fe80db50f174b99026e4b74. The independent feature is tracked in PR #29. The merchant Stripe and OTTO webhook destinations are registered. OTTO listed the existing business API key as active and never used. The host had no supplier or Stripe runtime secrets for this service, the public catalog was empty and sales were paused. The studio was exercised from the public designer through selection of a generated Seer OBJ. Mock payment, privacy, event replay and mesh tests ran locally; real provider delivery, payment and fulfillment remain unverified.
+
+
+Later on November 27, the running print release was 70d3d4ef5be327f81075f56c725ecf0c7bf3f48e. The supplier authenticated, returned ready figure MD-QB1X6D8M and listed the configured saved method. The print database had no orders, published models or signed provider deliveries and checkout was paused. The subsequent bank-deposit change on PR #29 puts captured customer payments in a merchant release queue. Release records manual confirmation of a posted deposit, checks the customer payment again and caps the supplier charge at the original quote. Test payments use fixtures.
+
+At the storefront entry update on November 27 the print service reported signed OTTO and Stripe deliveries, uploads open and checkout paused. The public frontend release identified 8e6139d567058d755c04c093b91907821766a002, while the print application ran c11b3050ae53c9d32f065c23850c1745390aee4a on PR #29. The navigation update adds homepage, shop and menu links to the print service. The upload form accepts browser-suffixed OBJ downloads and shows the actual model filename used.
+
+The subsequent Warden upload report was traced to two registered files without a corresponding model. OTTO storage rejected browser-origin access from the storefront. The repair sends model bytes through the authenticated, same-origin Print Studio, retains a successful transfer across retries and links the preview bag to private print orders. Production frontend parent 3204cbd7b0584bbce29171ffb34ee86276b0b17b and studio parent cdd17ae48228cfbef2177e31811cd642bd94b00a were verified independently. This change preserves customer checkout activation and bank-deposit release settings.
+
+The customer studio redesign uses the exported mesh for a rotatable 3D preview, separates design, file submission, prints and collection into navigable views, and displays one shipping selection and pre-tax total. The merchant workspace links to the signed-in customer view and a guest view that skips account and merchant API requests. The service was based on 073fe765c751276a2985cbb476bcd12969d56a80 and the live storefront identified 9a13035ddb108e39512f48fbf30a51fa8679fb61 at inspection.
+
+The mesh-editing update starts from verified studio revision bbdf922e57a376158e10d2af497c6580230d17ca. Seven original starter sculpts cover two humanoid styles, foliage, two trees and two buildings. The designer supports a local deformation brush, undo and redo, and exports the displayed shape through both download and the existing upload route. Templates live under standalone/print-studio/models with their reproducible source under model-source. Each customer's submissions still require OTTO inspection.
+
+The full-screen workbench update is based on verified running print release d9499d31f0ec6b60dcbbe000e4488acb3268738d. The same canvas supports native fullscreen or an expanded browser window, axis-constrained sculpting, camera presets, pan, and two-finger zoom. Private Blender authoring uses a separate seven-scene project built from the starter meshes; the source is model-source/blender_project.py. Desktop authoring and OBJ uploads use the existing model inspection process.
+
+## Adventure entry gate refresh — November 26, 2026
+
+Local source update prepared in worktree branch `supreme-memory` from base commit
+`b807e92703bebfdcd7725ca7adffd0b84d1d5100` (not merged/published by this record).
+The `/play` and `/stash` unauthenticated account gate in
+`standalone/src/pages/Adventure.jsx` now renders a new ornate split layout that
+preserves the existing server-authoritative account check and redirects, adds an
+optional newsletter subscribe form against `/api/newsletter/subscribe`, and shows
+a basic map panel labeled **Èterna**. Authenticated users still hand off directly
+to `Mossvale`/`SecretStash` unchanged.
+
+Supporting styles were added in `standalone/src/game/game.css`, and browser
+expectations were updated in `standalone/tests/browser/adventure.spec.mjs` to
+assert the new headings plus newsletter/map presence and subscription response.
+Validation in this checkout: `npm run build` passed; targeted Playwright run
+`npm run test:browser -- tests/browser/adventure.spec.mjs` passed (4/4 desktop
+and mobile scenarios). Browser binaries were installed locally with
+`npx playwright install chromium` after initial launch errors in this workspace.
+
+## MMORPG planning skill — 2026-11-21
+
+The repo-local `$plan-eldritch-fable` skill targets planning and evidence review for `standalone/` and its `/play` entry. See [the skill](.agents/skills/plan-eldritch-fable/SKILL.md) for the handoff, asset reviews and five-slice playtest cadence. Its Node 24 regression suite runs through the existing standalone test harness. This tooling change starts from application revision `805c5e9444868fb602c1cc8d0bb9190e11d87f1b` (GitHub `main` observed 2026-11-21 13:33:26 UTC). Only the remote tree was accessible during preparation. Unpublished worktree state and runtime release identities were not inspected. The working acceptance ledger and designer decisions belong in their authorized evidence location.
+
+## Baseline observation — November 20, 2026
+
+Read-only audit from a clean shallow worktree on branch `literate-barnacle`,
+observed 2026-11-20 ~19:33–19:40 UTC. Accepted main is now
+`de54885e4f9d143787dc40c38f5532f20c30e392` (live `git ls-remote`, matching the
+fetched `origin/main`): the merge of
+[PR #22](https://github.com/zyxoned/eldritchfable.com/pull/22)
+"ci: add Copilot setup steps workflow" (merged 2026-11-20 19:06:34 UTC).
+
+Changes since the November 6 entry below, verified against GitHub PR/CI records
+and the fetched Git history:
+
+- The Stripe checkout candidate below was **merged** as
+  [PR #20](https://github.com/zyxoned/eldritchfable.com/pull/20) on
+  2026-11-11 03:30:45 UTC, merge commit
+  `bedc2dd08b7be835998b72ad68966fd512a31d4d` (verified ancestor of main). Main's
+  tree contains `standalone/STRIPE.md`, `server/commerce.mjs`,
+  `commerce-routes.mjs`, `server/stripe-client.mjs` and both
+  `.github/workflows/` files. The Nov 6 entry's "no merge" and "accepted main
+  remains 1023c62…" statements are superseded.
+- [CI run 42251184710](https://github.com/zyxoned/eldritchfable.com/actions/runs/42251184710)
+  (Stripe candidate head `94cc0ac96250ebfa9475e72d69becc0da3d8277b`), listed
+  below as "remains to be checked", concluded **success**.
+- The Nov 5 candidates below are also merged:
+  [PR #16](https://github.com/zyxoned/eldritchfable.com/pull/16) storefront
+  design (Nov 5), [PR #17](https://github.com/zyxoned/eldritchfable.com/pull/17)
+  Adventure polish (Nov 5),
+  [PR #18](https://github.com/zyxoned/eldritchfable.com/pull/18) regions and
+  character paths (Nov 5),
+  [PR #19](https://github.com/zyxoned/eldritchfable.com/pull/19) expeditions and
+  gathering (Nov 5), per repository PR records.
+- [PR #23](https://github.com/zyxoned/eldritchfable.com/pull/23) "Cache
+  Playwright browsers and bound Copilot setup timeout" was merged 2026-11-20
+  19:25:11 UTC **into the `shiny-winner` stack branch** (merge commit
+  `f7d8dcc2425516d64f70e6b0502dca8996596a17`), not into main. `shiny-winner`
+  is 2 commits ahead of main, touching only
+  `.github/workflows/copilot-setup-steps.yml` (12 insertions); no open PR from
+  it to main was observed. Its CI runs (e.g. 44801948130) passed.
+- Open PRs at observation time:
+  [#21](https://github.com/zyxoned/eldritchfable.com/pull/21)
+  docs/business-identity-20261106 and
+  [#10](https://github.com/zyxoned/eldritchfable.com/pull/10)
+  demo/ruined-mossvale-20261030.
+
+Production deployment evidence is **missing** from this workspace: DNS
+resolution for eldritchfable.com failed, so `/frontend-release.json` and
+`/api/health` could not be checked. The latest verified production record in
+this log remains the November 5 security-hardening release
+`69bfb8d883cd-20261105013809184` (schema 6). Whether the subsequently merged
+work (storefront design, Adventure polish, regions, expeditions, Stripe with
+schema 9, CI setup) is deployed is **unverified** — no evidence either way.
+Current source requires schema 9; do not migrate a live database based on
+stale entries below. No merge, rollout, migration or production inspection was
+performed by this observation.
+
+## Stripe checkout candidate — November 6, 2026
+
+Published as [draft PR #20](https://github.com/zyxoned/eldritchfable.com/pull/20)
+on November 6, 2026 after the owner confirmed publication. Accepted main remains
+`1023c62c23d89645fbfe7e06ee813ee59fba5b3f`. Published code commit before this
+handoff: `94cc0ac96250ebfa9475e72d69becc0da3d8277b`, on
+`feature/stripe-payments-tax-sandbox-20261106`. Its tree
+`c2c9927ead8c6fdc19412c4c7d921bb3e428caed` exactly matches the reviewed local
+preparation at `91353c7592a20ce6294ff36a126c00ec866c8b1e`.
+The connected GitHub app published the source because the checkout had no Git
+push credentials. The separate local preparation history is retained for recovery.
+The initial source-publication approval blocker is resolved; no merge or rollout
+is part of this draft publication.
+
+The Stripe app was already installed and connected to Eldritch Fable LLC's
+sandbox. Its implementation planner selected hosted one-time web Checkout.
+The candidate adds `/checkout`, `/checkout/return`, a Review checkout bag link,
+server-authorized admin sandbox payments, authoritative catalog/Price validation,
+stock reservations, idempotent retries, raw-signature webhook handling and a
+durable fulfillment/review queue. Additive schema 9 preserves the existing data;
+it starts with no sellable inventory. Stripe SDK 23.1.0/API 2026-10-28.endive are
+pinned. Game behavior, eight-player parties, XP and wallets are outside this change.
+
+Fresh verification: `npm ci --no-audit --no-fund`, `npm test` (**245 passed**),
+`npm run build`, changed-module syntax checks and `git diff --check` passed.
+Independent review findings concerning authorization after an external await,
+currency selection, transformed quantities and completed-attempt retries were
+corrected and regression-tested. The actual catalog uses `price_cents`, which
+the browser maps to `priceCents`; checkout now matches that contract.
+
+Browser discovery finds 74 desktop/mobile tests. Local Chromium execution is
+blocked by the workspace: the earlier 60-test attempt failed at browser launch
+with `socket() failed: Operation not permitted`, before application assertions.
+The managed browser download also returned a truncated ZIP. No browser pass is
+claimed. [CI 42251184710](https://github.com/zyxoned/eldritchfable.com/actions/runs/42251184710)
+started on the published code; its result remains to be checked. Real Stripe payment and Tax
+calculation remain unverified: no application key/signing secret is available in
+this workspace, Tax settings are pending a head-office address, and the connected
+sandbox has no registrations. Real merchandise/stock and shipping inputs are also
+needed. Checkout defaults to disabled and accepts no live key. Production has not
+been inspected or deployed by this task. See [STRIPE.md](standalone/STRIPE.md) and
+the [current handoff](docs/workspace/HANDOFF.md) for the exact continuation.
 ## Expedition and gathering candidate — November 5, 2026
 
 An isolated candidate based on verified main `3fe124541bf90a5fb83308b72cc57c8a6348a407` adds server-owned expeditions, private runtime content integration, persistent nonredeemable gathering skills and supplies, and bounded rendering polish. Schema 8 preserves legacy data; focused concurrency, migration, privacy, progression and HTTP tests pass. Final validation passed 216 backend/unit tests, production build, six repeated regional travel scenarios, and 59 desktop/mobile browser tests with one intentional skip. Final source hashes matched isolated staging. Production-copy rehearsal and separate private-content activation remain required before release. No publication, production migration or deployment occurred. Existing wallets and reward rates remain unchanged. See EXPEDITION_REVIEW.md for scope, deliberate content limits and validation gates.

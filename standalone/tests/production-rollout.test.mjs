@@ -79,16 +79,19 @@ test('rollout stops if configured service credentials no longer match the runnin
 });
 
 const caddy = () => ({ admin: { disabled: true }, apps: { http: { servers: { production: {
-  listen: ['127.0.0.1:8081'], routes: [{ handle: [
-    { handler: 'vars', root: '/srv/eldritch-production/frontend' },
+  listen: ['127.0.0.1:8081'], routes: [{ match: [{ path: ['/api/*'] }], handle: [
     { handler: 'reverse_proxy', upstreams: [{ dial: '127.0.0.1:3102' }], headers: { request: { set: { 'x-eldritch-client-ip': ['untrusted'], Authorization: ['keep-existing-value'] } } } }
-  ] }]
+  ] }, { handle: [{ handler: 'subroute', routes: [
+    { handle: [{ handler: 'vars', root: '/srv/eldritch-production/frontend' }] },
+    { match: [{ file: { try_files: ['{http.request.uri.path}', '/index.html'] } }], handle: [{ handler: 'rewrite', uri: '{http.matchers.file.relative}' }] },
+    { handle: [{ handler: 'file_server', hide: ['/etc/caddy/Caddyfile.production'] }] }
+  ] }] }]
 } } } } });
 
 test('production Caddy changes preserve routing and replace spoofable client headers', () => {
   const original = caddy();
-  original.apps.http.servers.production.routes[0].handle[1].headers.request.add = { 'X-Eldritch-Client-IP': ['also-untrusted'] };
-  original.apps.http.servers.production.routes[0].handle[1].headers.request.delete = ['X-Eldritch-Client-Ip', 'Other-Header'];
+  original.apps.http.servers.production.routes[0].handle[0].headers.request.add = { 'X-Eldritch-Client-IP': ['also-untrusted'] };
+  original.apps.http.servers.production.routes[0].handle[0].headers.request.delete = ['X-Eldritch-Client-Ip', 'Other-Header'];
   const before = structuredClone(original);
   const result = productionConfig(original, 'release-123');
   assert.deepEqual(original, before);
@@ -96,7 +99,7 @@ test('production Caddy changes preserve routing and replace spoofable client hea
   assert.deepEqual(result.listeners, ['127.0.0.1:8081']);
   const server = result.config.apps.http.servers.production;
   assert.equal(server.routes[0].handle[0].response.set['Referrer-Policy'][0], 'no-referrer');
-  const proxy = server.routes[1].handle[1];
+  const proxy = server.routes[1].handle[0];
   assert.equal(proxy.headers.request.set['x-eldritch-client-ip'], undefined);
   assert.deepEqual(proxy.headers.request.set['X-Eldritch-Client-Ip'], ['{http.request.header.CF-Connecting-IP}']);
   assert.deepEqual(proxy.headers.request.add, {});
@@ -117,7 +120,7 @@ test('a subsequent release updates its public marker without accumulating header
 test('rollout refuses public listeners and an unexpected database proxy before changing configuration', () => {
   const publicConfig = caddy(); publicConfig.apps.http.servers.production.listen = [':8081'];
   assert.throws(() => productionConfig(publicConfig, 'release'), /LOOPBACK/);
-  const legacy = caddy(); legacy.apps.http.servers.production.routes[0].handle[1].upstreams[0].dial = '127.0.0.1:3000';
+  const legacy = caddy(); legacy.apps.http.servers.production.routes[0].handle[0].upstreams[0].dial = '127.0.0.1:3000';
   assert.throws(() => productionConfig(legacy, 'release'), /UNEXPECTED_API_UPSTREAM/);
 });
 
@@ -506,4 +509,13 @@ test('schema 7 rehearsal and backup retain regional encounters and character cho
   for (const script of ['production-check.mjs', 'production-rollout.mjs']) {
     assert.match(readFileSync(new URL('../deploy/' + script, import.meta.url), 'utf8'), /'game_parties', 'game_region_worlds'/);
   }
+});
+
+test('only the exact optional print studio route survives the production rollout', () => {
+  const config=caddy();
+  const route={match:[{path:['/print-studio','/print-studio/*','/api/otto/*']}],handle:[{handler:'reverse_proxy',upstreams:[{dial:'127.0.0.1:3118'}]}],terminal:true};
+  config.apps.http.servers.production.routes.unshift(route);
+  assert.ok(productionConfig(config,'print').config.apps.http.servers.production.routes.some(r=>r.handle?.[0]?.upstreams?.[0]?.dial==='127.0.0.1:3118'));
+  route.match[0].path=['/*'];
+  assert.throws(()=>productionConfig(config,'bad'),/UNEXPECTED_API_UPSTREAM/);
 });

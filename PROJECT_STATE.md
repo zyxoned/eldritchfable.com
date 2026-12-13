@@ -1,5 +1,38 @@
 # Eldritch Fable project state
 
+## Soft 404 review candidate — December 12, 2026
+
+Prepared locally against GitHub `main` at
+`94bd5c3de04c66d0797f87f7e48b9469fc74868e`; `supreme-memory` was independently
+observed at `ebb2b0a304595ec70a3c1f5bbadca430ac1551f0`. These are source
+identities, not deployment claims. Both outer routers delegate to Storefront,
+whose nested wildcard already renders Missing rather than the homepage.
+
+Read-only investigation confirmed Google's stored Soft 404 classification for
+`/shop?q=dice` (December 5 crawl) and an empty current catalog. The December 6
+notification did not list affected URLs; its complete population is unavailable.
+At approximately 10:07 AM Eastern on December 12, public missing-page and
+missing-asset probes returned 200 HTML. The service-referenced Caddy JSON retains
+the unrestricted index.html fallback; changing the Caddyfile example alone would
+not correct productionConfig's previous behavior of preserving that route tree.
+
+This candidate scopes client noindex to internal search and Missing, and restricts
+the recognized Caddy fallback to existing application route shapes. It preserves
+real files, API/Print Studio routing, checkout gates and storage safeguards.
+Unknown product/collection slugs still use client noindex after catalog lookup;
+the static server cannot verify catalog membership. Unexpected Caddy fallback
+layouts fail closed for review. No GitHub publication, production deployment,
+live configuration change, indexing submission, or payment activation occurred.
+
+Validation: build passed; browser SEO checks passed 10/10 on desktop/mobile,
+with two relevant assertions first demonstrated failing on original source.
+Checkout/commerce fixture checks passed 32/32. The related rollout/configuration
+suite passed 22 tests locally (real Caddy skipped there), then the exact final
+Caddy suite passed 4/4 without skips using installed Caddy 2.6.2 on the verified
+development SSD. It reproduced original 200 responses and corrected 404s using
+only disposable loopback fixtures. Production service identities, configuration
+hash and frontend link were unchanged before/after; the test directory was removed.
+
 ## OTTO Print Studio — November 27, 2026
 
 The studio branch starts at GitHub main 603b8734e68c6ead03bfd52edfbef0af91cd6073. The live storefront and API identified release 8e6139d567058d755c04c093b91907821766a002. The print service can be installed independently at /print-studio/ with its own private order database. Supplier credentials, signed deliveries, a merchant-approved price or custom markup, and activation are separate from deployment. See standalone/print-studio/README.md for configuration. The existing storefront sandbox and game are independent.

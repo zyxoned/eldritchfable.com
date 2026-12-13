@@ -8,6 +8,7 @@ import { dirname, join, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { openDatabase, migrateDatabase, SCHEMA_VERSION } from '../server/database.mjs';
+import { restrictSpaFallback } from './seo-routing.mjs';
 
 const root = '/srv/eldritch-production';
 const app = root + '/app', frontend = root + '/frontend';
@@ -123,6 +124,7 @@ export function productionConfig(original, releaseId) {
     const printRoute = { match: [{path: ['/print-studio', '/print-studio/*', '/api/otto/*']}],
       handle: [{handler: 'reverse_proxy', upstreams: [{dial: '127.0.0.1:3118'}]}], terminal: true };
     for (const route of server.routes || []) if (!isDeepStrictEqual(route, printRoute)) walk(route);
+    restrictSpaFallback(server, frontend);
     server.routes ??= [];
     const first = server.routes[0];
     const generated = first?.handle?.length === 1 && first.handle[0].handler === 'headers' &&

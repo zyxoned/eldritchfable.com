@@ -17,7 +17,13 @@
   }
   handle {
     root * /srv/eldritch-fable/current/standalone/dist
-    try_files {path} /index.html
+    # Keep existing files; serve the SPA only for routes it implements.
+    # Mirror deploy/seo-routing.mjs when adding an application route.
+    @spa {
+      path_regexp ef_spa "(?i)^(?:/+|/(?:shop|bag|wishlist|login|register|account|checkout(?:/return)?|play|stash|forgot-password|reset-password|verify-email|resend-verification|admin|newsletter/(?:confirm|unsubscribe)|(?:products|collections)/[^/]+)/*)$"
+      not file {path}
+    }
+    rewrite @spa /index.html
     file_server
   }
 }

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Route, Routes, matchRoutes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { BookOpen, Box, UserRound, Handshake, Brush, Castle, ChevronRight, Compass, Dices, Hammer, Map as MapIcon, Menu, Package, Search, ShieldCheck, ShoppingBag, Heart, Sparkles, Sword, Trash2, WandSparkles, X } from 'lucide-react';
 import { loadCatalog } from '../api/catalog.js';
@@ -12,6 +12,20 @@ const ROOT = '';
 const icons = { sword: Sword, dice: Dices, map: MapIcon, castle: Castle, brush: Brush, compass: Compass, hammer: Hammer, wand: WandSparkles };
 const PreviewContext = createContext(null);
 const usePreview = () => useContext(PreviewContext);
+
+// Own only this tag: other SEO metadata must survive route changes unchanged.
+// Client-side missing catalog items cannot change the initial HTTP response.
+function useNoIndex(enabled = true) {
+  useEffect(() => {
+    if (!enabled) return;
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex';
+    meta.dataset.efPageNoindex = '';
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, [enabled]);
+}
 
 function PreviewProvider({ children, products, collections }) {
   const [lines, setLines] = useState([]);
@@ -233,11 +247,17 @@ function Bag() {
     })}</div><div className="ef-cart-total"><span>Subtotal</span><strong>{money(cart.subtotal)}</strong></div><Link className="ef-button" to="/checkout">Review checkout</Link><p className="ef-notice">Verified products, fulfillment, payment and shipping will be connected before sales open.</p></>}
   </div>;
 }
-function Missing() { return <div className="ef-state"><h1>This artifact could not be found.</h1><p>Explore the collection to find your next piece.</p><Link className="ef-button" to={`${ROOT}/shop`}>Browse all products</Link></div>; }
+function Missing() {
+  useNoIndex();
+  return <div className="ef-state"><h1>This artifact could not be found.</h1><p>Explore the collection to find your next piece.</p><Link className="ef-button" to={`${ROOT}/shop`}>Browse all products</Link></div>;
+}
 
 export default function StorefrontPreview() {
   const catalog = useQuery({ queryKey: ['storefront-preview-catalog'], queryFn: ({ signal }) => loadCatalog(signal), staleTime: 30000, retry: 1 });
   const location = useLocation();
+  // Keep internal search usable, including empty searches, without indexing it.
+  // Run before catalog loading so API timing cannot make search pages indexable.
+  useNoIndex(Boolean(matchRoutes([{ path: '/shop' }], location)) && new URLSearchParams(location.search).has('q'));
   useEffect(() => {
     const previous = document.title;
     document.title = 'Eldritch Fable | Independent Storefront';

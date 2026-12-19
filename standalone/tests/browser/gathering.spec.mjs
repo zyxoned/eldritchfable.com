@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { randomUUID, randomBytes, createHash, scryptSync } from 'node:crypto';
 import { openDatabase } from '../../server/database.mjs';
+import { GATHER_RANGE, RESOURCE_NODES } from '../../shared/skill-catalog.mjs';
 
 async function syntheticSession(context, prefix) {
   const id = randomUUID(), token = randomBytes(32).toString('hex'), salt = randomBytes(16);
@@ -19,9 +20,19 @@ test('gathering walks to physical grounds, saves skill progress and never auto-f
   const id = await syntheticSession(page.context(), 'gathering');
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  let gathers = 0;
+  let gathers = 0, reached = false, movesAfterReach = 0;
+  const node = RESOURCE_NODES.find(node => node.id === 'glade:dewleaf');
   page.on('request', request => {
-    if (request.url().endsWith('/api/game/action') && request.method() === 'POST' && request.postDataJSON()?.kind === 'gatherResource') gathers++;
+    if (!request.url().endsWith('/api/game/action') || request.method() !== 'POST') return;
+    const action = request.postDataJSON();
+    if (action?.kind === 'gatherResource') gathers++;
+    if (action?.kind === 'move' && reached) movesAfterReach++;
+  });
+  page.on('response', response => {
+    const request = response.request();
+    if (!response.ok() || !request.url().endsWith('/api/game/action') || request.method() !== 'POST') return;
+    const action = request.postDataJSON();
+    if (action?.kind === 'move' && Math.hypot(action.x - node.x, action.y - node.y) <= GATHER_RANGE) reached = true;
   });
   await page.goto('/play');
   await page.getByRole('button', { name:'Skip intro', exact:true }).click();
@@ -36,6 +47,9 @@ test('gathering walks to physical grounds, saves skill progress and never auto-f
   await panel.getByRole('button', { name:'Walk to Dewleaf patch', exact:true }).click();
   const gather = panel.getByRole('button', { name:'Gather Dewleaf patch', exact:true });
   await expect(gather).toBeEnabled({ timeout:10000 });
+  await page.waitForTimeout(600);
+  expect(reached).toBe(true);
+  expect(movesAfterReach).toBe(0);
   // Actual server gather: the UI only presents XP after its reply arrives.
   const reply = page.waitForResponse(response => response.url().endsWith('/api/game/action') && response.request().postDataJSON()?.kind === 'gatherResource');
   await gather.click();

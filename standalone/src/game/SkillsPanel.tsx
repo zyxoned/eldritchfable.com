@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Fish, Leaf, Navigation, Pickaxe, Sprout } from 'lucide-react';
-import { RESOURCE_NODES } from '../../shared/skill-catalog.mjs';
+import { GATHER_RANGE, RESOURCE_NODES } from '../../shared/skill-catalog.mjs';
 import { DEFAULT_REGION_ID, regionById, type GatheringProfile, type GatheringSkillId, type Player, type Realm } from './shared/game';
 
 const ICONS = { foraging: Leaf, mining: Pickaxe, fishing: Fish };
@@ -10,7 +10,7 @@ const seconds = (until: number, now: number) => Math.max(0, Math.ceil((until - n
 export default function SkillsPanel({ player, realm, gathering, enabled, supplyEnabled = enabled, onWalk, onGather, onUseSupply }: {
   player: Player; realm: Realm | null; gathering?: GatheringProfile | null; enabled: boolean; supplyEnabled?: boolean;
   onUseSupply?: (materialId: string) => Promise<boolean>;
-  onWalk: (x: number, y: number) => void; onGather: (nodeId: string) => Promise<boolean>;
+  onWalk: (x: number, y: number, range?: number) => void; onGather: (nodeId: string) => Promise<boolean>;
 }) {
   const titleId = useId();
   const [clock, setClock] = useState(Date.now());
@@ -77,7 +77,7 @@ export default function SkillsPanel({ player, realm, gathering, enabled, supplyE
     <ul className="gathering-spots">{nodes.map(node => {
       const skill = gathering!.skills.find(item => item.id === node.skillId);
       const Icon = ICONS[node.skillId as GatheringSkillId];
-      const near = Math.hypot(player.x-node.x, player.y-node.y) <= 1.6;
+      const near = Math.hypot(player.x-node.x, player.y-node.y) <= GATHER_RANGE;
       const locked = !skill || skill.level < node.requiredLevel;
       const regrowing = seconds(node.availableAt, now);
       const wait = Math.max(regrowing, cooldown);
@@ -88,7 +88,7 @@ export default function SkillsPanel({ player, realm, gathering, enabled, supplyE
         <div className="gathering-node-copy"><strong>{node.name}</strong><span>{status}</span><small>+{node.xp} {skill?.name.toLowerCase() || node.skillId} XP</small></div>
         <button type="button" className="gathering-action" aria-label={(near ? 'Gather ' : 'Walk to ') + node.name} title={status}
           disabled={!enabled || busy || (near && (locked || wait > 0))}
-          onClick={() => near ? void gather(node.id) : onWalk(node.x, node.y)}>
+          onClick={() => near ? void gather(node.id) : onWalk(node.x, node.y, GATHER_RANGE)}>
           {!near && <Navigation size={12} aria-hidden="true" />}{label}
         </button>
       </li>;

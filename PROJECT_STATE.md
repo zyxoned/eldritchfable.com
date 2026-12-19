@@ -1,5 +1,19 @@
 # Eldritch Fable project state
 
+## Gathering CI investigation — December 19, 2026
+
+At 17:23 UTC the task checkout was based on application commit
+`8c971ab69defda9026011891783e5b27c07734d3` (the task branch initially pointed
+to `49372d192d7239fda9f1d8f2e27af94684b450cb`). GitHub Actions run
+`49167864744`, job `151251505980`, failed because the gathering rejection
+browser test did not find its alert. The job log alone does not establish
+which request timing caused the missing alert.
+
+Local investigation reproduced an extra movement after entering gathering
+range; that movement can race an attempted gather. The candidate stops the
+walk at the shared server gathering range, with a browser regression check.
+No deployment was performed or verified.
+
 ## Soft 404 review candidate — December 12, 2026
 
 Prepared locally against GitHub `main` at

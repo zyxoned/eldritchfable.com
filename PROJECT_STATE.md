@@ -12,7 +12,12 @@ which request timing caused the missing alert.
 Local investigation reproduced an extra movement after entering gathering
 range; that movement can race an attempted gather. The candidate stops the
 walk at the shared server gathering range, with a browser regression check.
-No deployment was performed or verified.
+The application change was committed as
+`bd004d9d52b9da475e42a4e5ac01598043830e2a`. Local validation passed:
+Vite build, Node tests (281 passed, one skipped), and the complete browser
+suite (93 passed, one skipped). An earlier version of the gathering regression
+also passed 12 repeated desktop/mobile checks. CodeQL reported no JavaScript
+alerts. A new GitHub Actions result and deployment were not verified.
 
 ## Soft 404 review candidate — December 12, 2026
 

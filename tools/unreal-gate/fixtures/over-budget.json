@@ -1,0 +1,10 @@
+{
+  "scene_name": "Over-budget Island",
+  "actor_counts": {"StaticMeshActor": 100, "PlayerStart": 1, "CameraRig": 1},
+  "total_triangles": 2000001,
+  "texture_memory_mb": 513,
+  "lights": {"directional": 1, "point": 40, "spot": 25, "rect": 2},
+  "player_start": true,
+  "camera_marker": true,
+  "movement_mode": "walk"
+}

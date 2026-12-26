@@ -1,0 +1,10 @@
+{
+  "scene_name": "Starting Island",
+  "actor_counts": {"StaticMeshActor": 24, "PlayerStart": 1, "CameraRig": 1},
+  "total_triangles": 1250000,
+  "texture_memory_mb": 384,
+  "lights": {"directional": 1, "point": 20, "spot": 12, "rect": 2},
+  "player_start": true,
+  "camera_marker": true,
+  "movement_mode": "walk"
+}

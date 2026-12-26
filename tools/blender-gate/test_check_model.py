@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 
@@ -48,6 +49,17 @@ class ModelGateTests(unittest.TestCase):
             for buffer in model["buffers"]:
                 self.assertEqual(len(base64.b64decode(buffer["uri"].split(",")[1])),
                                  buffer["byteLength"])
+        png = base64.b64decode(self.model["images"][0]["uri"].split(",")[1])
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        offset = 8
+        while offset < len(png):
+            size = struct.unpack_from(">I", png, offset)[0]
+            chunk = png[offset + 4:offset + 8 + size]
+            crc = struct.unpack_from(">I", png, offset + 8 + size)[0]
+            self.assertEqual(zlib.crc32(chunk), crc)
+            if chunk[:4] == b"IDAT":
+                self.assertEqual(len(zlib.decompress(chunk[4:])), 3)
+            offset += size + 12
 
     def test_glb_and_corrupt_glb(self):
         valid = self.run_model(suffix=".glb")

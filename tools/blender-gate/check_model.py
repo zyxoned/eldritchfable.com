@@ -33,6 +33,9 @@ def load_model(path):
             raise ValueError("GLB must start with a JSON chunk")
         if sum(kind == 0x4E4F534A for kind, _ in chunks) != 1:
             raise ValueError("GLB must have exactly one JSON chunk")
+        bin_chunks = [i for i, (kind, _) in enumerate(chunks) if kind == 0x004E4942]
+        if len(bin_chunks) > 1 or (bin_chunks and bin_chunks[0] != 1):
+            raise ValueError("GLB may have one BIN chunk immediately after JSON")
         data = chunks[0][1]
     elif path.suffix.lower() != ".gltf":
         raise ValueError("expected a .gltf or .glb file")

@@ -70,6 +70,17 @@ class ModelGateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("FAIL glTF 2.0 structure", result.stdout)
         self.assertNotIn("Traceback", result.stderr)
+        path = self.directory / "model.glb"
+        data = path.read_bytes()
+        bin_chunk = struct.pack("<II4s", 4, 0x004E4942, b"data")
+        unknown_chunk = struct.pack("<II4s", 4, 0x12345678, b"data")
+        for extra in (bin_chunk + bin_chunk, unknown_chunk + bin_chunk):
+            invalid = bytearray(data + extra)
+            struct.pack_into("<I", invalid, 8, len(invalid))
+            path.write_bytes(invalid)
+            result = self.run_checker(path)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("FAIL glTF 2.0 structure", result.stdout)
 
     def test_images(self):
         image = self.model["images"][0]

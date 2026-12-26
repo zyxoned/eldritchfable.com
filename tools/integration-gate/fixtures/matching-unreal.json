@@ -1,0 +1,11 @@
+{
+  "asset_name": "Roundtrip Hero",
+  "units": "m",
+  "bounding_box_meters": [0.8, 0.5, 1.8],
+  "materials": ["Metal", "Cloth"],
+  "bones": ["arm.R", "root", "arm.L", "spine"],
+  "animation_clips": [
+    {"name": "Walk", "duration_seconds": 1.0},
+    {"name": "Idle", "duration_seconds": 2.0}
+  ]
+}

@@ -1,5 +1,21 @@
 # Eldritch Fable project state
 
+## Integration observation — December 13, 2026
+
+At approximately 21:49 UTC, the Hollowbell candidate head
+`75322251f0c437b7d0859d86e18fe1b7d2cf745f` was reconciled with fetched main
+`8c971ab69defda9026011891783e5b27c07734d3`. The historical observations below
+are retained; production deployment and hosted checks for this integration
+remain unverified.
+
+## Integration observation — November 26, 2026
+
+At approximately 16:58 UTC, the Hollowbell candidate head
+`107bc0f8b32daa789f1a20e248842b8ff0d7691e` and fetched main
+`603b8734e68c6ead03bfd52edfbef0af91cd6073` were reconciled in this checkout.
+The source observations below are retained; production deployment and the
+resulting integration's hosted checks remain unverified.
+
 ## Soft 404 review candidate — December 12, 2026
 
 Prepared locally against GitHub `main` at
@@ -66,10 +82,16 @@ to `Mossvale`/`SecretStash` unchanged.
 Supporting styles were added in `standalone/src/game/game.css`, and browser
 expectations were updated in `standalone/tests/browser/adventure.spec.mjs` to
 assert the new headings plus newsletter/map presence and subscription response.
-Validation in this checkout: `npm run build` passed; targeted Playwright run
+Validation in that checkout: `npm run build` passed; targeted Playwright run
 `npm run test:browser -- tests/browser/adventure.spec.mjs` passed (4/4 desktop
 and mobile scenarios). Browser binaries were installed locally with
 `npx playwright install chromium` after initial launch errors in this workspace.
+
+## Hollowbell expedition candidate — 2026-11-21
+
+The optional authenticated `/play` expedition starts from application revision `b807e92703bebfdcd7725ca7adffd0b84d1d5100` (GitHub remote tree observed 2026-11-21 14:15:52 UTC). The [frozen handoff](docs/superpowers/plans/hollowbell-expedition-handoff.json) precedes implementation on the feature branch. The candidate adds schema 10 quarry state, reuses existing game wallets, party authority and owned equipment, and includes [a disposable two-player playtest](standalone/HOLLOWBELL.md). Its companion [world implementation skill](.agents/skills/build-isometric-mmorpg-world/SKILL.md) uses the existing planning and acceptance workflow.
+
+The named graphics review items and human playtest are pending designer evidence. CI for the candidate is the source for executed checks. This entry records remote source only. Local unpublished work and production runtime identities were unavailable; rollout and live data operations are separate.
 
 ## MMORPG planning skill — 2026-11-21
 

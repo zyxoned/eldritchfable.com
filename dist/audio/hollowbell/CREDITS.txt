@@ -1,0 +1,21 @@
+HOLLOWBELL — MUSIC AND SOUND
+
+Original scores for Eldritch Fable
+Hollowbell — The Bellwright’s Measure
+Hollowbell — Below the Resonant Gate
+Listening edit: Hollowbell Listening Room
+
+The melodies, harmonies, arrangements and sound-scene mix were composed for Eldritch Fable. The wet stone footsteps, bronze-bell modes, bellows, embers and acoustic spaces were synthesized for these scenes. Two recorded metal strikes contribute to the hammer sounds and the attack of the bronze bell.
+
+Acoustic instrument recordings
+VS Chamber Orchestra: Community Edition
+Recorded by Sam Gossner and Simon Dalzell.
+Sample cutting by Elan Hickler / Soundemote.
+Versilian Studios, CC0 1.0 Universal.
+
+Pinned source and public-domain dedication
+https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e
+https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The score uses individual harp, viola, cello, bassoon and flute notes. The metal recordings are Anvil_Hit1_v1_Sum and BrakeDrum1_Hammer_v1_Sum. The complete source list, per-file integrity hashes, note data and reproducible renderer are in standalone/tools/hollowbell-audio.

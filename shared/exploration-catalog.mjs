@@ -1,0 +1,39 @@
+// Public environmental sketches only. These grant no XP, items or account progress.
+export const LANDMARKS = Object.freeze([
+  { regionId: 'glade', id: 'camp-lantern', x: 11, y: 13, title: 'A light for the road', motif: 'lantern', text: 'A lantern hangs beside the camp, low enough for a traveller to tend. The road beyond it is open. You may follow the company, look around alone, or stay by the fire a little longer.' },
+  { regionId: 'glade', id: 'bridge-marks', x: 6, y: 12, title: 'Footsteps over water', motif: 'post', text: 'The bridge rails are smooth where many hands have rested. Below, the brook carries leaves past the same stones. You note the crossing in your journal: a useful way home, not a promise to go farther.' },
+  { regionId: 'glade', id: 'ivy-stones', x: 18, y: 4, title: 'What the ivy keeps', motif: 'stone', text: 'Ivy has found the gaps in a low stone wall. Nothing here tells the whole story. You sketch the surviving pattern without guessing at the missing pieces.' },
+  { regionId: 'glade', id: 'shrine-ribbon', x: 23, y: 6, title: 'A kindness left behind', motif: 'ribbon', text: 'A faded ribbon rests near the shrine. Someone tied it carefully, then went on their way. You leave it where it is and remember the small gesture.' },
+  { regionId: 'glade', id: 'brook-reeds', x: 8, y: 18, title: 'The quiet bank', motif: 'reeds', text: 'Reeds bend toward the water, then rise again. For a moment the glade is only wind and running water. The camp road is still there when you are ready to return.' },
+  { regionId: 'amberReach', id: 'amber-waystones', x: 4, y: 13, title: 'The road remembers', motif: 'stone', text: 'Three low stones mark the road through the long grass. Their worn sides face the same direction, toward a gap in the hills. You sketch the shape of that gap: a landmark for a return journey, not an order to keep walking.' },
+  { regionId: 'amberReach', id: 'amber-pool', x: 10, y: 8, title: 'Sky held still', motif: 'reeds', text: 'A shallow pool keeps a small piece of sky between the ridges. A narrow track curves around its bank rather than through the grass. You follow it slowly, watching the wind move across the reflection.' },
+  { regionId: 'amberReach', id: 'amber-shelter', x: 22, y: 5, title: 'Room for one more', motif: 'ribbon', text: 'An old shelter holds a dry bench and a peg for a travelling cloak. Someone has swept the doorway. Beyond it, the road bends toward the coast. You leave the place as ready for the next traveller as you found it.' },
+  { regionId: 'mistHarbor', id: 'harbor-tide', x: 14, y: 16, title: 'Marks above the tide', motif: 'post', text: 'Pale lines on the dock posts show where the tide has been. Above them, a row of small notches counts something else: journeys, perhaps, or seasons. You record what you can see and leave the rest unanswered.' },
+  { regionId: 'mistHarbor', id: 'harbor-lanterns', x: 11, y: 13, title: 'A shoreward light', motif: 'lantern', text: 'The lantern glass is cloudy with salt, but its warm light still reaches the path. The next lamp east hangs lower. Beyond the salt garden, its light falls on the planks leading into Knellwater Marsh.' },
+  { regionId: 'mistHarbor', id: 'harbor-garden', x: 23, y: 6, title: 'Roots in salt air', motif: 'reeds', text: 'Tough little plants grow behind a wall of stacked stones. Shells catch the rain between their roots. Someone has made a garden here with what the shore offered, and tended it long enough for it to take hold.' },
+  { regionId: 'mistHarbor', id: 'knellwater-soundings', x: 32, y: 6, title: 'The sounding post', motif: 'post', text: 'Copper nails mark the ebb on a tarred post. The keeper has cut a little bell beside the lowest nail on each of the last seven days. The older wood has only depth marks. Something started ringing here a week ago.' },
+  { regionId: 'mistHarbor', id: 'knellwater-bell', x: 35, y: 12, title: 'Bell in the mud', motif: 'stone', text: 'The lip of a bronze ferry bell breaks the mud beside the planks. A crab shelters in its empty clapper ring. One low note rolls up through the soles of your boots. The crab keeps feeding.' },
+  { regionId: 'mistHarbor', id: 'knellwater-ferry-book', x: 38, y: 16, title: 'The last fare', motif: 'lantern', text: 'A slate under the quay lamp still lists the fares from the night the ferry sank. The keeper has drawn a cross beside each name. One cross has been wiped away with a wet thumb. A penny sits in the chalk dust.' },
+  { regionId: 'mistHarbor', id: 'salt-gauge', x: 51, y: 12, title: 'The salt gauge', motif: 'post', text: 'A tide scale stands half a day inland. White salt fills its lowest notches. Above your head, the brass marker bears yesterday’s date. No rain has fallen here since spring.' },
+  { regionId: 'mistHarbor', id: 'glass-axle', x: 59, y: 8, title: 'The glass axle', motif: 'stone', text: 'The wagon axle has turned to clear glass. Eight sets of boot prints leave the wreck for the mountain. A ninth set, pressed into the underside of the glass, follows them.' },
+  { regionId: 'amberReach', id: 'cairn-rope', x: 38, y: 15, title: 'The knotted guide rope', motif: 'ribbon', text: 'At each turn a guide has tied the rope in a new knot so travellers can count the bends in a whiteout. The last length leads uphill to a cairn. Its knot is still warm.' },
+  { regionId: 'amberReach', id: 'thaw-register', x: 44, y: 7, title: 'The thaw register', motif: 'post', text: 'A survey stake lists a century of spring thaws. The newest cut lies below the exposed stone. You put your ear there. Far beneath the frost, someone strikes iron three times.' },
+  { regionId: 'amberReach', id: 'sounding-chain', x: 8, y: 33, title: 'The sounding chain', motif: 'post', text: 'The pilot pays out a fathom of chain. It comes back dusted with dry ash. She wipes the links with her sleeve and moves her mark one notch farther from shore.' },
+  { regionId: 'amberReach', id: 'widow-buoy', x: 15, y: 29, title: 'The widow’s buoy', motif: 'lantern', text: 'By old harbor custom a family leaves a lamp here until its boat returns. Under the lamp someone has carved the names of the missing. The last name has just been crossed out from the inside.' },
+  { regionId: 'mistHarbor', id: 'ash-fare', x: 9, y: 34, title: 'A fare in ash', motif: 'stone', text: 'A ring worn smooth in the stone once held a ferryman’s bowl. Someone has left a penny in the hollow. Its face shows the marsh bell, cast whole, with its missing clapper still attached.' },
+  { regionId: 'mistHarbor', id: 'unlit-brazier', x: 15, y: 29, title: 'The cold brazier', motif: 'lantern', text: 'Ash drifts upward from an unlit bowl. You catch a flake on your wrist. It melts like snow and leaves the smell of a hearth you have never sat beside.' },
+  { regionId: 'amberReach', id: 'contrary-lamp', x: 38, y: 34, title: 'The contrary lantern', motif: 'lantern', text: 'One white lantern throws two shadows across the paving. You lift your hand. One shadow follows. The other holds a finger to its lips.' },
+  { regionId: 'amberReach', id: 'inverted-well', x: 44, y: 30, title: 'Rain in the well', motif: 'stone', text: 'Rain climbs from the well toward the roof tiles above you. Between the drops you see a town square reflected in daylight. A child leans over its rim and looks up at your face.' },
+]);
+
+export function knownLandmarkIds(value) {
+  return Array.isArray(value) ? [...new Set(value.filter(id => LANDMARKS.some(item => item.id === id)))] : [];
+}
+
+export function nearestLandmark(player, radius = 1.8) {
+  const x = player?.motionX ?? player?.x, y = player?.motionY ?? player?.y;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const distance = item => Math.hypot(item.x - x, item.y - y);
+  return LANDMARKS.filter(item => item.regionId === (player.regionId || 'glade') && distance(item) <= radius)
+    .sort((a, b) => distance(a) - distance(b))[0] || null;
+}

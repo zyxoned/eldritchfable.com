@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { digest, transaction } from './database.mjs';
 
 const sessionEvents = new Set(['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired']);
@@ -80,7 +80,7 @@ export function createCommerceService(db,{stripe,config,now=Date.now}) {
           if (changed.changes!==1) fail(409,'OUT_OF_STOCK');
         }
         const id=randomUUID(), time=now();
-        const suffix=[...randomBytes(8)].map(byte=>String.fromCharCode(97+byte%26)).join('');
+        const suffix=Array.from({length:8},()=>String.fromCharCode(97+randomInt(0,26))).join('');
         const params={
           mode:'payment',currency:'usd',adaptive_pricing:{enabled:false},
           client_reference_id:id,metadata:{order_id:id},customer_email:user.email,

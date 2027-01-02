@@ -24,6 +24,12 @@ class BlenderManifestTests(unittest.TestCase):
         scene.render.fps = 15
         armature = bpy.data.objects.new("Armature", bpy.data.armatures.new("Rig"))
         scene.collection.objects.link(armature)
+        bpy.context.view_layer.objects.active = armature
+        armature.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bone = armature.data.edit_bones.new("root")
+        bone.head, bone.tail = (0, 0, 0), (0, 1, 0)
+        bpy.ops.object.mode_set(mode="OBJECT")
         mesh = bpy.data.meshes.new("Mesh")
         mesh.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], [], [(0, 1, 2, 3)])
         self.obj = bpy.data.objects.new("Mesh", mesh)
@@ -35,6 +41,8 @@ class BlenderManifestTests(unittest.TestCase):
         modifier.material_offset = 1
         modifier = self.obj.modifiers.new("Armature", "ARMATURE")
         modifier.object = armature
+        group = self.obj.vertex_groups.new(name="root")
+        group.add([0, 1, 2, 3], 1, "REPLACE")
         self.armature = armature
         action = bpy.data.actions.new("Idle")
         curve = action.fcurves.new(data_path="location", index=0)
@@ -60,9 +68,23 @@ class BlenderManifestTests(unittest.TestCase):
         obj = bpy.data.objects.new("Unmaterialed", mesh)
         bpy.context.scene.collection.objects.link(obj)
         obj.parent = self.armature
-        self.assertEqual(self.exporter.face_materials([self.obj, obj], True), ["Cloth", "Metal"])
+        self.assertEqual(self.exporter.measure_geometry([self.obj, obj], self.armature, True)[1], ["Cloth", "Metal"])
         self.assertEqual(self.armature.data.pose_position, "POSE")
-        self.assertEqual(self.exporter.face_materials([self.obj, obj], False), ["Cloth"])
+        self.assertEqual(self.exporter.measure_geometry([self.obj, obj], self.armature, False)[1], ["Cloth"])
+
+    def test_bounds_use_rest_pose_and_selected_modifier_policy(self):
+        self.armature.pose.bones["root"].scale.x = 3
+        bpy.context.view_layer.update()
+        posed = self.obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        try:
+            self.assertGreater(max(vertex.co.x for vertex in posed.vertices), 2)
+        finally:
+            self.obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear()
+        modified = self.exporter.build_manifest(action_names=["Idle"], apply_modifiers=True)
+        original = self.exporter.build_manifest(action_names=["Idle"], apply_modifiers=False)
+        self.assertEqual(modified["bounding_box_meters"], [1.0, 1.0, 0.01])
+        self.assertEqual(original["bounding_box_meters"], [1.0, 1.0, 0.0])
+        self.assertEqual(self.armature.data.pose_position, "POSE")
 
 
 if __name__ == "__main__":

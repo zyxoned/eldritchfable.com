@@ -52,7 +52,8 @@ blender -b asset.blend -P tools/integration-gate/export_blender_manifest.py -- b
 ```
 
 `export_unreal_manifest.py` runs inside the Unreal editor and measures the
-imported Skeletal Mesh's bounds (converted from centimeters to meters), its
+imported Skeletal Mesh's original imported bounds, without rendering bounds
+extensions (converted from centimeters to meters), its
 material slots, its Skeleton's bone names, and the play lengths of the
 Animation Sequences that use that Skeleton:
 
@@ -67,8 +68,9 @@ comparison can genuinely fail.
 
 Pass `--action` once per intended action; select the same actions for the FBX
 export. Without it, the Blender helper includes every action in the file,
-including unrelated actions. The helper uses evaluated rest-pose geometry with
-modifiers applied; pass `--no-apply-modifiers` if FBX Apply Modifiers was off.
+including unrelated actions. The helper measures bounds and materials from
+rest-pose geometry with modifiers applied; pass `--no-apply-modifiers` if FBX
+Apply Modifiers was off.
 Other non-default geometry export settings require separate verification.
 The optional Unreal animation folder includes sequences in that folder and its
 subfolders. Without it, all sequences using the skeleton are considered. If

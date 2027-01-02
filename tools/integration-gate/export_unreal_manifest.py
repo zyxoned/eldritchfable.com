@@ -98,7 +98,7 @@ def build_manifest(mesh_path, asset_name=None, animation_folder=None):
     if skeleton is None:
         raise SystemExit(f"Skeletal Mesh has no Skeleton: {mesh_path}")
 
-    bounds = mesh.get_bounds()
+    bounds = mesh.get_imported_bounds()
     extent = bounds.box_extent
     bounding_box = [round(float(size) * 2.0 / 100.0, 6)
                     for size in (extent.x, extent.y, extent.z)]
@@ -124,6 +124,9 @@ def build_manifest(mesh_path, asset_name=None, animation_folder=None):
     if animation_folder and not folder.startswith("/"):
         raise SystemExit(f"invalid animation folder: {animation_folder!r}")
     for asset_data in anim_assets:
+        package_path = str(asset_data.package_path)
+        if folder and package_path != folder and not package_path.startswith(folder + "/"):
+            continue
         sequence = asset_data.get_asset()
         if sequence is None:
             continue
@@ -131,8 +134,6 @@ def build_manifest(mesh_path, asset_name=None, animation_folder=None):
         if sequence_skeleton is None or sequence_skeleton.get_path_name() != skeleton_path:
             continue
         path = sequence.get_path_name()
-        if folder and not path.startswith(folder + "/"):
-            continue
         name = sequence.get_name()
         paths_by_name.setdefault(name, []).append(path)
         clips.append({"name": name,

@@ -58,20 +58,6 @@ def skinned_meshes(armature):
     return meshes
 
 
-def bounding_box_meters(meshes):
-    from mathutils import Vector
-
-    mins = [float("inf")] * 3
-    maxs = [float("-inf")] * 3
-    for obj in meshes:
-        for corner in obj.bound_box:
-            world = obj.matrix_world @ Vector(corner)
-            for axis in range(3):
-                mins[axis] = min(mins[axis], world[axis])
-                maxs[axis] = max(maxs[axis], world[axis])
-    return [round(maxs[axis] - mins[axis], 6) for axis in range(3)]
-
-
 def clip_duration_seconds(action, fps):
     start, end = (float(value) for value in action.frame_range)
     return round((end - start) / fps, 6)
@@ -91,40 +77,51 @@ def selected_actions(names):
     return actions
 
 
-def face_materials(meshes, apply_modifiers):
+def measure_geometry(meshes, armature, apply_modifiers):
     used = set()
-    depsgraph = bpy.context.evaluated_depsgraph_get() if apply_modifiers else None
+    mins = [float("inf")] * 3
+    maxs = [float("-inf")] * 3
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    armatures = {armature.data}
     for obj in meshes:
-        poses = {}
-        evaluated = None
-        try:
+        for modifier in obj.modifiers:
+            if modifier.type == "ARMATURE" and modifier.object:
+                armatures.add(modifier.object.data)
+    poses = {data: data.pose_position for data in armatures}
+    try:
+        for data in armatures:
+            data.pose_position = "REST"
+        depsgraph.update()
+        for obj in meshes:
+            evaluated = obj.evaluated_get(depsgraph)
             if apply_modifiers:
-                for modifier in obj.modifiers:
-                    if modifier.type == "ARMATURE" and modifier.object:
-                        data = modifier.object.data
-                        if data not in poses:
-                            poses[data] = data.pose_position
-                            data.pose_position = "REST"
-                depsgraph.update()
-                evaluated = obj.evaluated_get(depsgraph)
                 mesh = evaluated.to_mesh()
                 slots = evaluated.material_slots
             else:
                 mesh = obj.data
                 slots = obj.material_slots
-            for poly in mesh.polygons:
-                if 0 <= poly.material_index < len(slots):
-                    material = slots[poly.material_index].material
-                    if material:
-                        used.add(material.name)
-        finally:
-            if evaluated is not None:
-                evaluated.to_mesh_clear()
-            for data, position in poses.items():
-                data.pose_position = position
-            if poses:
-                depsgraph.update()
-    return sorted(used)
+            try:
+                for vertex in mesh.vertices:
+                    world = evaluated.matrix_world @ vertex.co
+                    for axis in range(3):
+                        mins[axis] = min(mins[axis], world[axis])
+                        maxs[axis] = max(maxs[axis], world[axis])
+                for poly in mesh.polygons:
+                    if 0 <= poly.material_index < len(slots):
+                        material = slots[poly.material_index].material
+                        if material:
+                            used.add(material.name)
+            finally:
+                if apply_modifiers:
+                    evaluated.to_mesh_clear()
+    finally:
+        for data, position in poses.items():
+            data.pose_position = position
+        depsgraph.update()
+    if mins[0] == float("inf"):
+        raise SystemExit("skinned meshes have no vertices")
+    bounds = [round(maxs[axis] - mins[axis], 6) for axis in range(3)]
+    return bounds, sorted(used)
 
 
 def build_manifest(asset_name=None, action_names=None, apply_modifiers=True):
@@ -145,11 +142,12 @@ def build_manifest(asset_name=None, action_names=None, apply_modifiers=True):
         for action in selected_actions(action_names)
     ]
     clips.sort(key=lambda clip: clip["name"])
+    bounds, materials = measure_geometry(meshes, armature, apply_modifiers)
     return {
         "asset_name": asset_name or armature.name,
         "units": "m",
-        "bounding_box_meters": bounding_box_meters(meshes),
-        "materials": face_materials(meshes, apply_modifiers),
+        "bounding_box_meters": bounds,
+        "materials": materials,
         "bones": sorted(bone.name for bone in armature.data.bones),
         "animation_clips": clips,
     }

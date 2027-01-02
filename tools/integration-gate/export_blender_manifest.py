@@ -23,6 +23,7 @@ unit scale 1, when there is not exactly one candidate armature, or when no
 skinned mesh is found.
 """
 
+import argparse
 import json
 import sys
 
@@ -73,14 +74,60 @@ def bounding_box_meters(meshes):
 
 def clip_duration_seconds(action, fps):
     start, end = (float(value) for value in action.frame_range)
-    span = end - start
-    if abs(start - round(start)) < 1e-4 and abs(end - round(end)) < 1e-4:
-        # Keyed on whole frames: the clip spans span + 1 frames.
-        return round((span + 1.0) / fps, 6)
-    return round(span / fps, 6)
+    return round((end - start) / fps, 6)
 
 
-def build_manifest(asset_name=None):
+def selected_actions(names):
+    if names is None:
+        return list(bpy.data.actions)
+    if len(names) != len(set(names)):
+        raise SystemExit("duplicate action names in selection")
+    actions = []
+    for name in names:
+        action = bpy.data.actions.get(name)
+        if action is None:
+            raise SystemExit(f"action not found: {name!r}")
+        actions.append(action)
+    return actions
+
+
+def face_materials(meshes, apply_modifiers):
+    used = set()
+    depsgraph = bpy.context.evaluated_depsgraph_get() if apply_modifiers else None
+    for obj in meshes:
+        poses = {}
+        evaluated = None
+        try:
+            if apply_modifiers:
+                for modifier in obj.modifiers:
+                    if modifier.type == "ARMATURE" and modifier.object:
+                        data = modifier.object.data
+                        if data not in poses:
+                            poses[data] = data.pose_position
+                            data.pose_position = "REST"
+                depsgraph.update()
+                evaluated = obj.evaluated_get(depsgraph)
+                mesh = evaluated.to_mesh()
+                slots = evaluated.material_slots
+            else:
+                mesh = obj.data
+                slots = obj.material_slots
+            for poly in mesh.polygons:
+                if 0 <= poly.material_index < len(slots):
+                    material = slots[poly.material_index].material
+                    if material:
+                        used.add(material.name)
+        finally:
+            if evaluated is not None:
+                evaluated.to_mesh_clear()
+            for data, position in poses.items():
+                data.pose_position = position
+            if poses:
+                depsgraph.update()
+    return sorted(used)
+
+
+def build_manifest(asset_name=None, action_names=None, apply_modifiers=True):
     scene = bpy.context.scene
     unit = scene.unit_settings
     if unit.system != "METRIC" or abs(unit.scale_length - 1.0) > 1e-9:
@@ -95,23 +142,14 @@ def build_manifest(asset_name=None):
     clips = [
         {"name": action.name,
          "duration_seconds": clip_duration_seconds(action, fps)}
-        for action in bpy.data.actions
+        for action in selected_actions(action_names)
     ]
     clips.sort(key=lambda clip: clip["name"])
-    # Materials actually assigned to faces. An unused slot is not part of the
-    # exported asset (Unreal imports slots for assigned materials only), so
-    # listing it here would report a material the round trip never carries.
-    used_materials = set()
-    for obj in meshes:
-        for poly in obj.data.polygons:
-            slot = obj.material_slots[poly.material_index]
-            if slot.material:
-                used_materials.add(slot.material.name)
     return {
         "asset_name": asset_name or armature.name,
         "units": "m",
         "bounding_box_meters": bounding_box_meters(meshes),
-        "materials": sorted(used_materials),
+        "materials": face_materials(meshes, apply_modifiers),
         "bones": sorted(bone.name for bone in armature.data.bones),
         "animation_clips": clips,
     }
@@ -119,13 +157,17 @@ def build_manifest(asset_name=None):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if not argv:
-        raise SystemExit(__doc__)
-    manifest = build_manifest(argv[1] if len(argv) > 1 else None)
-    with open(argv[0], "w", encoding="utf-8") as target:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output")
+    parser.add_argument("asset_name", nargs="?")
+    parser.add_argument("--action", action="append", dest="actions")
+    parser.add_argument("--no-apply-modifiers", action="store_true")
+    args = parser.parse_args(argv)
+    manifest = build_manifest(args.asset_name, args.actions, not args.no_apply_modifiers)
+    with open(args.output, "w", encoding="utf-8") as target:
         json.dump(manifest, target, indent=2)
         target.write("\n")
-    print(f"wrote {argv[0]}: {manifest['asset_name']}, "
+    print(f"wrote {args.output}: {manifest['asset_name']}, "
           f"{len(manifest['bones'])} bones, {len(manifest['animation_clips'])} clips")
 
 

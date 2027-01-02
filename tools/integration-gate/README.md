@@ -48,7 +48,7 @@ sole armature, its skinned meshes, their face-assigned materials, the bone
 names, and the file's actions:
 
 ```sh
-blender -b asset.blend -P tools/integration-gate/export_blender_manifest.py -- blender.json ASSET_NAME
+blender -b asset.blend -P tools/integration-gate/export_blender_manifest.py -- blender.json ASSET_NAME --action Idle --action Walk
 ```
 
 `export_unreal_manifest.py` runs inside the Unreal editor and measures the
@@ -57,13 +57,24 @@ material slots, its Skeleton's bone names, and the play lengths of the
 Animation Sequences that use that Skeleton:
 
 ```sh
-UnrealEditor-Cmd PROJECT.uproject -run=pythonscript -script="tools/integration-gate/export_unreal_manifest.py /Game/Rig/ASSET unreal.json ASSET_NAME"
+UnrealEditor-Cmd PROJECT.uproject -run=pythonscript -script="tools/integration-gate/export_unreal_manifest.py /Game/Rig/ASSET unreal.json ASSET_NAME /Game/Rig/Animations"
 ```
 
 `ASSET_NAME` is the agreed identifier for the asset under test; it defaults
 to the armature object name on the Blender side and the Skeletal Mesh asset
 name on the Unreal side. Each helper reads only its own side's data, so the
 comparison can genuinely fail.
+
+Pass `--action` once per intended action; select the same actions for the FBX
+export. Without it, the Blender helper includes every action in the file,
+including unrelated actions. The helper uses evaluated rest-pose geometry with
+modifiers applied; pass `--no-apply-modifiers` if FBX Apply Modifiers was off.
+Other non-default geometry export settings require separate verification.
+The optional Unreal animation folder includes sequences in that folder and its
+subfolders. Without it, all sequences using the skeleton are considered. If
+two selected sequences share a name, the helper reports their paths and stops;
+choose a folder that isolates the intended sequences. For environment-variable
+invocation, use `EF_MANIFEST_ANIMATION_FOLDER` for the same folder selection.
 
 Conventions the first live round trip (Blender 4.2, Unreal 5.9) established:
 
@@ -78,9 +89,9 @@ Conventions the first live round trip (Blender 4.2, Unreal 5.9) established:
   prefixes imported sequence names with the FBX base and armature names;
   the project convention is the bare action name, which is what the helper
   then reads.
-- Unreal reports a baked clip's play length as (frames − 1) / rate against
-  Blender's frames / rate; the difference lands inside the checker's
-  0.05 s tolerance.
+- The Blender helper measures the action's elapsed frame range,
+  `(end - start) / fps`, to compare with Unreal's baked play length. A manually
+  specified action range is used when present, as in Blender's FBX exporter.
 
 ## Acceptance checklist
 

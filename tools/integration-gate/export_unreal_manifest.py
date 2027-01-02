@@ -8,8 +8,9 @@ editor; the rest is the standard library), for example:
         -script="export_unreal_manifest.py /Game/Rig/roundtrip_hero out.json roundtrip_hero"
 
 Arguments after the script path: SKELETAL_MESH_ASSET_PATH OUTPUT.json
-[ASSET_NAME]. If no arguments arrive, the environment variables
-EF_MANIFEST_MESH, EF_MANIFEST_OUT and EF_MANIFEST_NAME are used instead.
+[ASSET_NAME] [ANIMATION_FOLDER]. If no arguments arrive, the environment
+variables EF_MANIFEST_MESH, EF_MANIFEST_OUT, EF_MANIFEST_NAME and
+EF_MANIFEST_ANIMATION_FOLDER are used instead.
 
 The manifest is written in the exact format ``check_roundtrip.py`` reads.
 Everything in it is measured from the imported Unreal assets themselves:
@@ -46,7 +47,8 @@ def arguments():
     mesh = os.environ.get("EF_MANIFEST_MESH")
     out = os.environ.get("EF_MANIFEST_OUT")
     if mesh and out:
-        return [mesh, out, os.environ.get("EF_MANIFEST_NAME", "")]
+        return [mesh, out, os.environ.get("EF_MANIFEST_NAME", ""),
+                os.environ.get("EF_MANIFEST_ANIMATION_FOLDER", "")]
     raise SystemExit(__doc__)
 
 
@@ -88,7 +90,7 @@ def bone_names(mesh, skeleton):
         "both unavailable in this Unreal version")
 
 
-def build_manifest(mesh_path, asset_name=None):
+def build_manifest(mesh_path, asset_name=None, animation_folder=None):
     mesh = unreal.load_asset(mesh_path)
     if mesh is None or not isinstance(mesh, unreal.SkeletalMesh):
         raise SystemExit(f"not a Skeletal Mesh asset: {mesh_path}")
@@ -117,6 +119,10 @@ def build_manifest(mesh_path, asset_name=None):
         anim_assets = registry.get_assets_by_class("AnimSequence", True)
     skeleton_path = skeleton.get_path_name()
     clips = []
+    paths_by_name = {}
+    folder = animation_folder.rstrip("/") if animation_folder else None
+    if animation_folder and not folder.startswith("/"):
+        raise SystemExit(f"invalid animation folder: {animation_folder!r}")
     for asset_data in anim_assets:
         sequence = asset_data.get_asset()
         if sequence is None:
@@ -124,8 +130,16 @@ def build_manifest(mesh_path, asset_name=None):
         sequence_skeleton = skeleton_of(sequence)
         if sequence_skeleton is None or sequence_skeleton.get_path_name() != skeleton_path:
             continue
-        clips.append({"name": sequence.get_name(),
+        path = sequence.get_path_name()
+        if folder and not path.startswith(folder + "/"):
+            continue
+        name = sequence.get_name()
+        paths_by_name.setdefault(name, []).append(path)
+        clips.append({"name": name,
                       "duration_seconds": round(float(sequence.get_play_length()), 6)})
+    duplicates = {name: paths for name, paths in paths_by_name.items() if len(paths) > 1}
+    if duplicates:
+        raise SystemExit(f"ambiguous animation names: {duplicates}; select an animation folder")
     clips.sort(key=lambda clip: clip["name"])
 
     return {
@@ -142,7 +156,8 @@ def main():
     args = arguments()
     mesh_path, out_path = args[0], args[1]
     asset_name = args[2] if len(args) > 2 and args[2] else None
-    manifest = build_manifest(mesh_path, asset_name)
+    animation_folder = args[3] if len(args) > 3 and args[3] else None
+    manifest = build_manifest(mesh_path, asset_name, animation_folder)
     with open(out_path, "w", encoding="utf-8") as target:
         json.dump(manifest, target, indent=2)
         target.write("\n")

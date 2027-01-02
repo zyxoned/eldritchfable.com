@@ -25,7 +25,9 @@ Unreal, access the network, or deploy anything.
    bounds in the same X/Y/Z axis order; convert Unreal centimeters to meters
    (divide by 100) and express durations in seconds. Use `m` for both units.
    Gather actual imported names and durations, not copies of the source values.
-   Manifest extraction is manual; this tool does not generate them.
+   Two helpers in this folder generate the manifests from each side's own
+   data — `export_blender_manifest.py` and `export_unreal_manifest.py` (see
+   "Manifest helpers" below); manual extraction remains possible.
 5. Run the comparison and retain its output, manifests, asset, settings and
    manual-review notes together:
 
@@ -38,6 +40,60 @@ The checker prints one PASS/FAIL line per comparison. Exit 0 means all
 comparisons pass; 1 means an invalid manifest or failed comparison; 2 means
 incorrect usage. This is a Blender-to-Unreal handoff test, not an automated
 Unreal-to-Blender re-export.
+
+## Manifest helpers
+
+`export_blender_manifest.py` runs inside Blender and measures the scene's
+sole armature, its skinned meshes, their face-assigned materials, the bone
+names, and the file's actions:
+
+```sh
+blender -b asset.blend -P tools/integration-gate/export_blender_manifest.py -- blender.json ASSET_NAME --action Idle --action Walk
+```
+
+`export_unreal_manifest.py` runs inside the Unreal editor and measures the
+imported Skeletal Mesh's original imported bounds, without rendering bounds
+extensions (converted from centimeters to meters), its
+material slots, its Skeleton's bone names, and the play lengths of the
+Animation Sequences that use that Skeleton:
+
+```sh
+UnrealEditor-Cmd PROJECT.uproject -run=pythonscript -script="tools/integration-gate/export_unreal_manifest.py /Game/Rig/ASSET unreal.json ASSET_NAME /Game/Rig/Animations"
+```
+
+`ASSET_NAME` is the agreed identifier for the asset under test; it defaults
+to the armature object name on the Blender side and the Skeletal Mesh asset
+name on the Unreal side. Each helper reads only its own side's data, so the
+comparison can genuinely fail.
+
+Pass `--action` once per intended action; select the same actions for the FBX
+export. Without it, the Blender helper includes every action in the file,
+including unrelated actions. The helper measures bounds and materials from
+rest-pose geometry with modifiers applied; pass `--no-apply-modifiers` if FBX
+Apply Modifiers was off.
+Other non-default geometry export settings require separate verification.
+The optional Unreal animation folder includes sequences in that folder and its
+subfolders. Without it, all sequences using the skeleton are considered. If
+two selected sequences share a name, the helper reports their paths and stops;
+choose a folder that isolates the intended sequences. For environment-variable
+invocation, use `EF_MANIFEST_ANIMATION_FOLDER` for the same folder selection.
+
+Conventions the first live round trip (Blender 4.2, Unreal 5.9) established:
+
+- Keep the Blender armature object named `Armature`. Unreal's importer
+  treats a root node with that name as a container; any other name becomes
+  an extra root bone in the Unreal skeleton.
+- Use underscores in bone names (`arm_L`, not `arm.L`): Unreal replaces
+  `.` with `_` in bone names on import.
+- Assign materials to faces. A material slot with no assigned faces does
+  not import, so it is not part of the exported asset.
+- After import, rename each AnimSequence to its action name. Unreal
+  prefixes imported sequence names with the FBX base and armature names;
+  the project convention is the bare action name, which is what the helper
+  then reads.
+- The Blender helper measures the action's elapsed frame range,
+  `(end - start) / fps`, to compare with Unreal's baked play length. A manually
+  specified action range is used when present, as in Blender's FBX exporter.
 
 ## Acceptance checklist
 
